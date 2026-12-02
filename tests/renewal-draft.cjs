@@ -29,7 +29,14 @@ const path = require("node:path");
     }
     const rowFor = name => rows.filter({has: page.locator('.line-product:has(option:checked[value="' + name + '"])')});
     const selected = "Additional 5 User Bundle";
+    async function checkAutoExpansion(included) {
+      const button = page.locator("#toggle-overage-clause");
+      assert.equal(await button.innerText(), included ? "Remove Auto-Expansion Clause" : "Include Auto-Expansion Clause");
+      assert.equal(await button.getAttribute("aria-pressed"), String(included));
+      assert.equal(await pdf.locator("#overage-paragraph").isVisible(), included);
+    }
     await open();
+    await checkAutoExpansion(true);
     assert.equal(await rows.count(),2);
     await fill("customer-name","Draft Customer");
     await fill("customer-signer-name","Test Signer");
@@ -65,7 +72,10 @@ const path = require("node:path");
     assert.match(await output("customerName"),/CUSTOM/);
     assert.equal(await card.locator(".line-unit-price").inputValue(),"6000");
     assert.equal(await discount.locator(".discount-custom-rate").inputValue(),"10");
-    assert.equal(await page.locator("#toggle-overage-clause").getAttribute("aria-pressed"),"true");
+    await checkAutoExpansion(false);
+    await click("toggle-overage-clause");
+    await checkAutoExpansion(true);
+    await click("toggle-overage-clause");
     for (const text of ["EDITED INTRO","EDITED TERM","EDITED LABEL","Test Signer","Director","Partner"]) assert((await pdfText()).includes(text),text);
     await click("reset-total-override");
     assert.equal(await output("totalUsed"),"€6,029.10");
@@ -141,7 +151,7 @@ const path = require("node:path");
     page.once("dialog",d=>d.accept()); await click("reset-document"); await reload();
     assert.doesNotMatch(await pdfText(),/EDITED INTRO|EDITED TERM|EDITED LABEL/);
     assert.equal(await rows.count(),24);
-    await click("reset-form"); await reload();
+    await click("reset-form"); await checkAutoExpansion(true); await reload(); await checkAutoExpansion(true);
     assert.equal(await rows.count(),2);assert.equal(await page.locator(".discount-line").count(),0);
     assert.equal(await page.locator("#customer-name").inputValue(),"");assert.equal(await output("totalUsed"),"$8,328.00");
     assert.equal(await page.evaluate(()=>sessionStorage.getItem("renewal-addendum-draft-v1")),null);

@@ -21,7 +21,14 @@ const feedbackModal = document.querySelector("#feedback-modal");
 const feedbackButton = document.querySelector("#feedback-button");
 const feedbackCloseButton = document.querySelector("#feedback-close");
 const toggleOverageClauseButton = document.querySelector("#toggle-overage-clause");
-let includeOverageClause = false;
+const defaultIncludeOverageClause = true;
+let includeOverageClause = defaultIncludeOverageClause;
+
+function setOverageClause(included) {
+  includeOverageClause = included;
+  toggleOverageClauseButton.setAttribute("aria-pressed", String(included));
+  toggleOverageClauseButton.textContent = included ? "Remove Auto-Expansion Clause" : "Include Auto-Expansion Clause";
+}
 const automaticDocumentTemplate = documentPage.innerHTML;
 let paginationFrame = 0;
 let documentComposing = false;
@@ -317,9 +324,7 @@ function restoreDraft() {
       syncDiscountInputs(row);
     }
   } finally { restoringRows = false; }
-  includeOverageClause = saved.overage === true;
-  toggleOverageClauseButton.setAttribute("aria-pressed", String(includeOverageClause));
-  toggleOverageClauseButton.textContent = includeOverageClause ? "Remove Auto-Expansion Clause" : "Include Auto-Expansion Clause";
+  setOverageClause(typeof saved.overage === "boolean" ? saved.overage : defaultIncludeOverageClause);
   totalIsOverridden = saved.override === true;
   totalUsedInput.value = saved.total;
   updateCurrencySymbols();
@@ -1278,12 +1283,7 @@ feedbackModal.addEventListener("mousedown", (event) => {
   if (event.target === feedbackModal) closeFeedbackForm();
 });
 toggleOverageClauseButton.addEventListener("click", () => {
-  includeOverageClause = !includeOverageClause;
-  if (documentCustomized) schedulePagination();
-  toggleOverageClauseButton.setAttribute("aria-pressed", String(includeOverageClause));
-  toggleOverageClauseButton.textContent = includeOverageClause
-    ? "Remove Auto-Expansion Clause"
-    : "Include Auto-Expansion Clause";
+  setOverageClause(!includeOverageClause);
   calculate();
 });
 document.addEventListener("keydown", (event) => {
@@ -1489,9 +1489,7 @@ document.querySelector("#reset-form").addEventListener("click", () => {
   discountList.replaceChildren();
   nextCostLineId = 1;
   totalIsOverridden = false;
-  includeOverageClause = false;
-  toggleOverageClauseButton.setAttribute("aria-pressed", "false");
-  toggleOverageClauseButton.textContent = "Include Auto-Expansion Clause";
+  setOverageClause(defaultIncludeOverageClause);
   documentCustomized = false;
   resetDocumentButton.hidden = true;
   documentPage.innerHTML = automaticDocumentTemplate;

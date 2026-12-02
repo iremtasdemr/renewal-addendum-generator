@@ -95,7 +95,7 @@
               <p id="override-status" class="helper-text">Updates automatically until a salesperson changes it.</p>
             </div>
             <div class="optional-clause-card">
-              <button id="toggle-overage-clause" class="clause-toggle-button" type="button" aria-pressed="false">Include Auto-Expansion Clause</button>
+              <button id="toggle-overage-clause" class="clause-toggle-button" type="button" aria-pressed="true">Remove Auto-Expansion Clause</button>
               <p>Customer agrees that, if during the Term, Customer exceeds its number of Permitted Users, Jotform shall invoice Customer for the additional users, and Customer agrees to pay the invoice, without the need for an addendum for the same.</p>
             </div>
           </section>
@@ -126,7 +126,7 @@
             <dl id="document-cost-list" class="cost-list"></dl>
             <dl class="cost-list total-cost-line"><div><dt id="document-total-label">Total Cost:</dt><dd data-output="totalUsed">$0.00</dd></div></dl>
           </section>
-          <p id="overage-paragraph" hidden>Customer agrees that, if during the Term, Customer exceeds its number of Permitted Users, Jotform shall invoice Customer for the additional users, and Customer agrees to pay the invoice, without the need for an addendum for the same.</p>
+          <p id="overage-paragraph">Customer agrees that, if during the Term, Customer exceeds its number of Permitted Users, Jotform shall invoice Customer for the additional users, and Customer agrees to pay the invoice, without the need for an addendum for the same.</p>
           <section class="signature-section">
             <h3 class="accepted-heading">ACCEPTED AND AGREED:</h3>
             <table class="signature-table">
@@ -193,7 +193,7 @@
       </div>
     </template>
     <script src="pricing-data.js?v=20261124-annual-users"></script>
-    <script src="app.js?v=hipaa-conversion"></script>
+    <script src="app.js?v=auto-expansion-default"></script>
   <form class="team-sign-out no-print" action="/logout" method="post"><button type="submit">Sign out</button></form>
 </body>
 </html>
